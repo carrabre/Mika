@@ -148,7 +148,7 @@ func main() {
 	emit(event{State: "ready", URL: base, User: user})
 
 	hs := &http.Server{
-		Handler:           newProxy(upstream, secret),
+		Handler:           logRequests(newProxy(upstream, secret)),
 		ReadHeaderTimeout: 30 * time.Second,
 		ConnContext:       withCaller,
 	}
