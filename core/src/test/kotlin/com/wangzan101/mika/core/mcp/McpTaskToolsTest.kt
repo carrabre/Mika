@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.mcp
 
+import com.wangzan101.mika.core.remote.RemoteToolError
 import com.wangzan101.mika.core.remote.RemoteStatus
 import com.wangzan101.mika.core.remote.RemoteTask
 import com.wangzan101.mika.core.agent.FailKind
@@ -27,7 +28,7 @@ import org.junit.Test
 
 class McpTaskToolsTest {
     private val fake = FakeRemoteTasks()
-    private val tools = McpTaskTools(fake)
+    private val tools = McpTaskTools(com.wangzan101.mika.core.remote.RemoteTaskService(fake))
 
     private fun args(vararg pairs: Pair<String, Any?>) = buildJsonObject {
         pairs.forEach { (k, v) ->
@@ -46,7 +47,7 @@ class McpTaskToolsTest {
         try {
             call(name, a)
             fail("expected an error for $a")
-        } catch (e: McpTaskTools.ToolError) {
+        } catch (e: RemoteToolError) {
             assertTrue("${e.message} should mention $contains", e.message!!.contains(contains))
         }
     }
@@ -69,7 +70,7 @@ class McpTaskToolsTest {
         rejects(McpTaskTools.RUN, args(), "goal")
         rejects(McpTaskTools.RUN, args("goal" to "   "), "goal")
         rejects(McpTaskTools.RUN, args("goal" to 5), "goal must be a string")
-        rejects(McpTaskTools.RUN, args("goal" to "x".repeat(McpTaskTools.MAX_GOAL + 1)), "too long")
+        rejects(McpTaskTools.RUN, args("goal" to "x".repeat(com.wangzan101.mika.core.remote.RemoteTaskService.MAX_GOAL + 1)), "too long")
         // 只能接着电脑自己开的对话,手机上的对话编号不收
         rejects(McpTaskTools.RUN, args("goal" to "hi", "conversation" to "3f2c1d7e-0000-4000-8000-000000000000"), "conversation")
         rejects(McpTaskTools.RUN, args("goal" to "hi", "conversation" to "mcp-../../x"), "earlier MCP task")
@@ -80,7 +81,7 @@ class McpTaskToolsTest {
         val r = call(McpTaskTools.RUN, args("goal" to "open Settings and tell me the Android version"))
         assertEquals("t1", r.str("task_id"))
         assertEquals(RemoteStatus.STARTING, r.str("status"))
-        assertTrue(McpTaskTools.isConversation(r.str("conversation")!!))
+        assertTrue(com.wangzan101.mika.core.remote.RemoteTaskService.isConversation(r.str("conversation")!!))
         val again = call(McpTaskTools.RUN, args("goal" to "and the build number", "conversation" to r.str("conversation")))
         assertEquals(r.str("conversation"), again.str("conversation"))
     }
@@ -156,13 +157,13 @@ class McpTaskToolsTest {
         val closing = object : com.wangzan101.mika.core.remote.RemoteTasks by fake {
             override fun answer(id: String, text: String) = false
         }
-        val closingTools = McpTaskTools(closing)
+        val closingTools = McpTaskTools(com.wangzan101.mika.core.remote.RemoteTaskService(closing))
         closingTools.call(McpTaskTools.RUN, args("goal" to "x"))
         fake.set("t1", TaskState.WaitingInput("Which size?"))
         try {
             closingTools.call(McpTaskTools.ANSWER, args("task_id" to "t1", "text" to "M"))
             fail("expected an error")
-        } catch (e: McpTaskTools.ToolError) {
+        } catch (e: RemoteToolError) {
             assertEquals("The question is no longer open; check mika_task_status.", e.message)
         }
     }
@@ -205,7 +206,7 @@ class McpTaskToolsTest {
         call(McpTaskTools.RUN, args("goal" to "x"))
         fake.set("t1", TaskState.Running(1, "a"))
         rejects(McpTaskTools.WAIT, args("task_id" to "t1", "timeout_s" to 0), "timeout_s")
-        rejects(McpTaskTools.WAIT, args("task_id" to "t1", "timeout_s" to McpTaskTools.MAX_WAIT_S + 1), "timeout_s")
+        rejects(McpTaskTools.WAIT, args("task_id" to "t1", "timeout_s" to com.wangzan101.mika.core.remote.RemoteTaskService.MAX_WAIT_S + 1), "timeout_s")
         val start = testScheduler.currentTime
         val r = call(McpTaskTools.WAIT, args("task_id" to "t1", "timeout_s" to 3))
         assertEquals("false", r.str("changed"))
@@ -229,10 +230,10 @@ class McpTaskToolsTest {
     }
 
     @Test fun conversationIdsAreRecognisable() {
-        assertTrue(McpTaskTools.isConversation(McpTaskTools.newConversation()))
-        assertFalse(McpTaskTools.isConversation("mcp-"))
-        assertFalse(McpTaskTools.isConversation("mcp-3F2C1D7E-0000-4000-8000-000000000000"))
-        assertFalse(McpTaskTools.isConversation(JsonPrimitive("x").content))
+        assertTrue(com.wangzan101.mika.core.remote.RemoteTaskService.isConversation(com.wangzan101.mika.core.remote.RemoteTaskService.newConversation()))
+        assertFalse(com.wangzan101.mika.core.remote.RemoteTaskService.isConversation("mcp-"))
+        assertFalse(com.wangzan101.mika.core.remote.RemoteTaskService.isConversation("mcp-3F2C1D7E-0000-4000-8000-000000000000"))
+        assertFalse(com.wangzan101.mika.core.remote.RemoteTaskService.isConversation(JsonPrimitive("x").content))
     }
 
     @Test fun steeringIsAMutatingToolAndUsesTheSharedValidation() = runTest {

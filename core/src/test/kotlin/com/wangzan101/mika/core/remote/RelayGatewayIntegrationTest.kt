@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.remote
 
+import com.wangzan101.mika.core.mcp.McpEndpoint
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.mcp.FakeRemoteTasks
 import kotlinx.coroutines.CoroutineScope
@@ -53,10 +54,10 @@ class RelayGatewayIntegrationTest {
             val gateway = RelayGateway(RelayGateway.parse(base, allowLoopbackHttp = true), http)
             val pairing = gateway.pair(code)
             val tasks = FakeRemoteTasks()
-            val endpoints = RemoteEndpoints(tasks, "integration")
+            val endpoints = RemoteEndpoints(tasks, "integration", protocol = McpEndpoint)
             val phoneToken = AtomicReference("phone-common-access-token")
-            val oauth = RemoteOAuth({ base })
-            val access = RemoteAccess(phoneToken::get, loopbackToken = { "usb-only-token" }, oauth = oauth)
+            val oauth = RemoteOAuth({ base }, McpEndpoint.path)
+            val access = RemoteAccess(phoneToken::get, loopbackToken = { "usb-only-token" }, oauth = oauth, protocol = McpEndpoint)
             tunnel = RelayClient(scope, { req -> oauth.handle(req) ?: access.handle(req, endpoints::handle) }, allowLoopbackHttp = true)
             tunnel.start(pairing)
             withTimeout(5_000) { tunnel.state.first { it == RelayState.Online } }

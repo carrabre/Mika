@@ -1,6 +1,7 @@
 package com.wangzan101.mika.mcp
 
 import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.core.mcp.McpEndpoint
 import com.wangzan101.mika.core.mcp.McpRpc
 import android.content.Context
 import android.content.Intent
@@ -25,7 +26,6 @@ import com.wangzan101.mika.core.device.shell.HelperHandoff
 import com.wangzan101.mika.device.AndroidDeviceAccess
 import com.wangzan101.mika.core.remote.RemoteTasks
 import com.wangzan101.mika.core.remote.RunExportSource
-import com.wangzan101.mika.record.RunStore
 import com.wangzan101.mika.task.RemoteRunExport
 import com.wangzan101.mika.task.RemoteTaskHub
 import com.wangzan101.mika.settings.McpSettings
@@ -63,7 +63,7 @@ class McpRuntime(
     val state: StateFlow<McpServerState> = _state.asStateFlow()
     @Volatile private var host: RemoteHost? = null
     private var hostListen = McpModes.Listen.Off
-    private val records: RunExportSource? = (tasks as? RemoteTaskHub)?.let { hub -> RemoteRunExport(hub) { RunStore(context) } }
+    private val records: RunExportSource? = (tasks as? RemoteTaskHub)?.let { hub -> RemoteRunExport(hub) { (context.applicationContext as com.wangzan101.mika.MikaApp).runRecords } }
     /** 远程任务记录:电脑开的每个任务一条,「电脑连接」页里看。 */
     val taskLog = RemoteTaskLog(File(context.filesDir, RemoteTaskLog.FILE))
     private val endpoints = RemoteEndpoints(tasks, BuildConfig.VERSION_NAME, device = device.access, history = history, records = records, calls = calls, companion = companion,
@@ -76,13 +76,15 @@ class McpRuntime(
         // 电脑交来的 .mikaapp 和导入页走同一条路（清绑定、保存器的检查和试跑、带的数据照样核对后拷进去），来源记导入
         miniappInstall = { content ->
             com.wangzan101.mika.miniapp.MiniAppTransfer.install(context, content, com.wangzan101.mika.core.miniapp.AppOrigin.Imported)
-        })
+        },
+        protocol = McpEndpoint)
     /** 网页版 AI 的授权:授权码、已授权列表都在这;公网地址(Tailscale 给的或网关的)就是授权服务的地址。 */
     val oauth = com.wangzan101.mika.core.remote.RemoteOAuth(
         issuer = { publicBase() },
+        resourcePath = McpEndpoint.path,
         load = { runCatching { oauthStore?.load() }.onFailure { MikaLog.w("McpRuntime", "oauth store unreadable", it) }.getOrNull() },
         save = { text -> oauthStore?.save(text) })
-    private val relayAccess = RemoteAccess(token = { if (relaySettings.config.value.enabled) settings.token() else null }, oauth = oauth)
+    private val relayAccess = RemoteAccess(token = { if (relaySettings.config.value.enabled) settings.token() else null }, oauth = oauth, protocol = McpEndpoint)
     // 经网关来的请求要另开「允许经网关唤醒和解锁」才看得到屏幕能力;手机上的远程亮屏与解锁许可照样要开。
     private val relay = RelayClient(CoroutineScope(SupervisorJob() + Dispatchers.IO), { req ->
         oauth.handle(req) ?: relayAccess.handle(req) { endpoints.handle(it, deviceAccess = relaySettings.config.value.deviceAccess, historyAccess = false) }
@@ -90,7 +92,7 @@ class McpRuntime(
     private val relayNetwork = RelayNetwork(context, relay::networkChanged)
     val relayState get() = relay.state
 
-    private val tailscaleAccess = RemoteAccess(token = { if (tailscaleOn) settings.token() else null }, oauth = oauth)
+    private val tailscaleAccess = RemoteAccess(token = { if (tailscaleOn) settings.token() else null }, oauth = oauth, protocol = McpEndpoint)
     /** 「用 Tailscale」:这台手机的架构带了那个程序(arm64)才有,没有就只有自建网关。 */
     val tailscale: TailscaleNode? = File(context.applicationInfo.nativeLibraryDir, TailscaleNode.BINARY).takeIf { it.isFile }?.let { bin ->
         TailscaleNode(bin, File(context.noBackupFilesDir, "tailscale"), CoroutineScope(SupervisorJob() + Dispatchers.IO), { req ->
@@ -243,7 +245,7 @@ class McpRuntime(
         val network = want == McpModes.Listen.PrivateNetworks
         val h = RemoteHost(tasks, { if (settings.enabled.value) settings.token() else null }, settings.port, allowAllInterfaces = network,
             serverVersion = BuildConfig.VERSION_NAME, onError = { MikaLog.w(TAG, "computer access server error", it) },
-            loopbackToken = usb::token, device = device.access, endpoints = endpoints)
+            loopbackToken = usb::token, device = device.access, protocol = McpEndpoint, endpoints = endpoints)
         return try {
             h.start()
             host = h

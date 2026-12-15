@@ -32,6 +32,8 @@ data class OAuthClientInfo(val id: String, val name: String, val host: String, v
  */
 class RemoteOAuth(
     private val issuer: () -> String?,
+    /** 授权保护的那个入口(MCP 的路径);remote 不认识协议,由装配处给。 */
+    private val resourcePath: String,
     private val load: () -> String? = { null },
     private val save: (String) -> Unit = {},
     private val clock: () -> Long = System::currentTimeMillis,
@@ -98,9 +100,9 @@ class RemoteOAuth(
         if (!owns(req.path)) return null
         val base = issuer() ?: return notFound()
         return when (req.path) {
-            RESOURCE_METADATA, "$RESOURCE_METADATA${com.wangzan101.mika.core.mcp.McpRpc.PATH}" -> get(req) {
+            RESOURCE_METADATA, "$RESOURCE_METADATA$resourcePath" -> get(req) {
                 jsonResponse(200, buildJsonObject {
-                    put("resource", base + com.wangzan101.mika.core.mcp.McpRpc.PATH)
+                    put("resource", base + resourcePath)
                     putJsonArray("authorization_servers") { add(JsonPrimitive(base)) }
                     putJsonArray("bearer_methods_supported") { add(JsonPrimitive("header")) }
                 })

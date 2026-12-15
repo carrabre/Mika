@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.remote
 
+import com.wangzan101.mika.core.mcp.McpEndpoint
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -14,7 +15,7 @@ class RemoteOAuthTest {
     private val base = "https://mika.example.com"
     private var now = 1_000_000L
     private var stored: String? = null
-    private fun server(issuer: String? = base) = RemoteOAuth({ issuer }, { stored }, { stored = it }, { now })
+    private fun server(issuer: String? = base) = RemoteOAuth({ issuer }, McpEndpoint.path, { stored }, { stored = it }, { now })
 
     private fun req(method: String, path: String, body: String = "", query: String = "", headers: Map<String, String> = emptyMap()) =
         HttpRequest(method, path, headers, body.toByteArray(), InetAddress.getByAddress(byteArrayOf(0, 0, 0, 0)), query = query, source = "relay|1.2.3.4")
