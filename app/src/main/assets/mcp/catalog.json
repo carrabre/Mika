@@ -2340,6 +2340,32 @@
    ]
   },
   {
+   "id": "mint",
+   "name": "Mint",
+   "summary": {
+    "en": "Generate and edit 3D models",
+    "zh": "生成和编辑 3D 模型",
+    "zh-Hant": "生成和編輯 3D 模型",
+    "ar": "إنشاء نماذج ثلاثية الأبعاد وتحريرها",
+    "fa": "تولید و ویرایش مدل‌های سه‌بعدی",
+    "ja": "3D モデルの生成と編集",
+    "ko": "3D 모델 생성 및 편집",
+    "es": "Generar y editar modelos 3D",
+    "pt": "Gerar e editar modelos 3D",
+    "ru": "Генерация и редактирование 3D-моделей",
+    "id": "Membuat dan mengedit model 3D",
+    "tr": "3D model oluşturma ve düzenleme",
+    "vi": "Tạo và chỉnh sửa mô hình 3D",
+    "ug": "3D مودېل ھاسىل قىلىش ۋە تەھرىرلەش",
+    "ug-Latn": "3D modël hasil qilish we tehrirlesh"
+   },
+   "category": "media",
+   "transport": "streamable-http",
+   "auth": "oauth",
+   "officialSource": "https://docs.mint.gg/integrations/mcp",
+   "endpoint": "https://mcp.mint.gg/mcp"
+  },
+  {
    "id": "mapbox",
    "name": "Mapbox",
    "summary": {

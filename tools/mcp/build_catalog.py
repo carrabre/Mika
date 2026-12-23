@@ -128,6 +128,11 @@ SUMMARIES = {
               "ja": "画像の生成と編集", "ko": "이미지 생성 및 편집", "es": "Generar y editar imágenes",
               "pt": "Gerar e editar imagens", "ru": "Генерация и редактирование изображений",
               "id": "Membuat dan mengedit gambar", "tr": "Görüntü oluşturma ve düzenleme", "vi": "Tạo và chỉnh sửa hình ảnh"},
+    "models3d": {"en": "Generate and edit 3D models", "zh": "生成和编辑 3D 模型", "zh-Hant": "生成和編輯 3D 模型",
+                 "ar": "إنشاء نماذج ثلاثية الأبعاد وتحريرها", "fa": "تولید و ویرایش مدل‌های سه‌بعدی",
+                 "ja": "3D モデルの生成と編集", "ko": "3D 모델 생성 및 편집", "es": "Generar y editar modelos 3D",
+                 "pt": "Gerar e editar modelos 3D", "ru": "Генерация и редактирование 3D-моделей",
+                 "id": "Membuat dan mengedit model 3D", "tr": "3D model oluşturma ve düzenleme", "vi": "Tạo và chỉnh sửa mô hình 3D"},
     "maps": {"en": "Maps and geolocation", "zh": "地图与地理定位", "zh-Hant": "地圖與地理定位",
              "ar": "الخرائط وتحديد الموقع", "fa": "نقشه و موقعیت‌یابی",
              "ja": "地図と位置情報", "ko": "지도 및 위치", "es": "Mapas y geolocalización",
@@ -214,6 +219,7 @@ UYGHUR = {
     "Customer relationship management": ("خېرىدار مۇناسىۋىتىنى باشقۇرۇش", "Xëridar munasiwitini bashqurush"),
     "Payments and billing": ("پۇل تۆلەش ۋە ھېسابات تالونى", "Pul tölesh we hësabat taloni"),
     "Generate and edit images": ("رەسىم ھاسىل قىلىش ۋە تەھرىرلەش", "Resim hasil qilish we tehrirlesh"),
+    "Generate and edit 3D models": ("3D مودېل ھاسىل قىلىش ۋە تەھرىرلەش", "3D modël hasil qilish we tehrirlesh"),
     "Code review and repository analysis": ("كود تەكشۈرۈش ۋە ئامبار تەھلىلى", "Kod tekshürüsh we ambar tehlili"),
     "Calendar and scheduling": ("كالېندار ۋە كۈنتەرتىپ ئورۇنلاشتۇرۇش", "Kalëndar we küntertip orunlashturush"),
     "Vector search and embeddings": ("ۋېكتور ئىزدەش ۋە Embedding", "Wëktor izdesh we Embedding"),
@@ -405,6 +411,7 @@ SERVICES = [
     remote("mux", "Mux", "media", "https://mcp.mux.com/mcp", "https://www.mux.com/docs/integrations/mcp-server", "media"),
     remote("magic-hour", "Magic Hour", "media", "https://mcp.magichour.ai/?profile=core", "https://docs.magichour.ai/integration/model-context-protocol", "media",
            auth="fields", fields=BEARER_KEY),
+    remote("mint", "Mint", "media", "https://mcp.mint.gg/mcp", "https://docs.mint.gg/integrations/mcp", "models3d"),
     remote("mapbox", "Mapbox", "maps", "https://mcp.mapbox.com/mcp", "https://docs.mapbox.com/api/guides/mcp-server/", "maps"),
 ]
 
